@@ -17,7 +17,7 @@ cp ci/anykernel.sh ak3/anykernel.sh
 
 SHORT_SHA="${GITHUB_SHA:-$(git rev-parse HEAD)}"
 SHORT_SHA="${SHORT_SHA::7}"
-ZIP_NAME="BakaSU-SUSFS-CIP-${DEVICE}-${SHORT_SHA}-$(date -u +%Y%m%d).zip"
+ZIP_NAME="BakaSU-SUSFS-${DEVICE}-${SHORT_SHA}-$(date -u +%Y%m%d).zip"
 
 (cd ak3 && zip -r9 "../$ZIP_NAME" . -x 'README.md' -x '.git*')
 echo "$ZIP_NAME"

@@ -74,7 +74,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: kernel-${{ inputs.device }}
-          path: BakaSU-SUSFS-CIP-${{ inputs.device }}-*.zip
+          path: BakaSU-SUSFS-${{ inputs.device }}-*.zip
           if-no-files-found: error
 
       - name: Upload build log

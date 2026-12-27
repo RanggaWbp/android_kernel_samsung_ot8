@@ -72,7 +72,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: kernel-${{ matrix.device }}
-          path: BakaSU-SUSFS-CIP-${{ matrix.device }}-*.zip
+          path: BakaSU-SUSFS-${{ matrix.device }}-*.zip
           if-no-files-found: error
 
       - name: Upload build log
@@ -100,7 +100,7 @@ jobs:
       - name: Check release assets
         run: |
           ls -lh release-assets
-          count=$(find release-assets -maxdepth 1 -name 'BakaSU-SUSFS-CIP-*.zip' | wc -l)
+          count=$(find release-assets -maxdepth 1 -name 'BakaSU-SUSFS-*.zip' | wc -l)
           test "$count" -eq 6 || { echo "Expected 6 kernel zips, got $count"; exit 1; }
 
       - name: Publish release
@@ -109,8 +109,8 @@ jobs:
         run: |
           SHORT_SHA="${GITHUB_SHA::7}"
           DATE="$(date -u +%Y%m%d)"
-          TAG="BakaSU-SUSFS-CIP-${SHORT_SHA}-${DATE}"
-          TITLE="BakaSU-SUSFS-CIP ${SHORT_SHA} (${DATE})"
+          TAG="BakaSU-SUSFS-${SHORT_SHA}-${DATE}"
+          TITLE="BakaSU-SUSFS ${SHORT_SHA} (${DATE})"
           NOTES="Linux 4.19.325-cip137-rt51 for Samsung MT6768/MT6765 with BakaSU, SuSFS, NoMount and Baseband-guard.
 
           Targets: gta7lite, gta7litewifi, ot8, ot8_wifi, o8, o22
