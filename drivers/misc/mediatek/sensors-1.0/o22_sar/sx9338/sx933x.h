@@ -771,9 +771,7 @@ struct sx93XX
 
     u8 phaseselect;
 
-#if defined(CONFIG_SENSORS)
     char channel_status;
-#endif
 };
 
 void sx93XX_suspend(psx93XX_t this);

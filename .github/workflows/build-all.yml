@@ -1,0 +1,123 @@
+name: Build Kernel (All Targets)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-all-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  ARCH: arm64
+  CC: clang
+  CLANG_TRIPLE: aarch64-linux-gnu-
+  CROSS_COMPILE: aarch64-linux-gnu-
+  CROSS_COMPILE_ARM32: arm-linux-gnueabi-
+  CLANG_URL: https://github.com/ZyCromerZ/Clang/releases/download/16.0.6-20260807-release/Clang-16.0.6-20260807.tar.gz
+
+jobs:
+  build:
+    name: Build ${{ matrix.device }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        device:
+          - gta7lite
+          - gta7litewifi
+          - ot8
+          - ot8_wifi
+          - o8
+          - o22
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison flex libssl-dev libelf-dev zip cpio rsync lld
+
+      - name: Fetch ZyCromerZ Clang 16.0.6
+        run: |
+          mkdir -p "$HOME/tc"
+          curl -fsSL -o "$HOME/tc/clang.tar.gz" "$CLANG_URL"
+          tar xzf "$HOME/tc/clang.tar.gz" -C "$HOME/tc"
+          test -x "$HOME/tc/bin/clang"
+          # ZyC's ld.lld may link libxml2.so.2, gone from newer Ubuntu; use apt lld instead
+          if ! "$HOME/tc/bin/ld.lld" --version >/dev/null 2>&1; then
+            ln -sf /usr/bin/ld.lld "$HOME/tc/bin/ld.lld"
+          fi
+          echo "CLANG_DIR=$HOME/tc" >> "$GITHUB_ENV"
+
+      - name: Fetch external kernel sources
+        run: bash scripts/fetch-external.sh
+
+      - name: Build ${{ matrix.device }}
+        run: |
+          set -o pipefail
+          export PATH="$CLANG_DIR/bin:$PATH"
+          clang --version
+          bash scripts/build-kernel.sh "${{ matrix.device }}"
+
+      - name: Package AnyKernel3
+        run: bash scripts/package-ak3.sh "${{ matrix.device }}"
+
+      - name: Upload kernel zip
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-${{ matrix.device }}
+          path: BakaSU-SUSFS-${{ matrix.device }}-*.zip
+          if-no-files-found: error
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log-${{ matrix.device }}
+          path: build.log
+          if-no-files-found: ignore
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download kernel zips
+        uses: actions/download-artifact@v4
+        with:
+          pattern: kernel-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Check release assets
+        run: |
+          ls -lh release-assets
+          count=$(find release-assets -maxdepth 1 -name 'BakaSU-SUSFS-*.zip' | wc -l)
+          test "$count" -eq 6 || { echo "Expected 6 kernel zips, got $count"; exit 1; }
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          DATE="$(date -u +%Y%m%d)"
+          TAG="BakaSU-SUSFS-${SHORT_SHA}-${DATE}"
+          TITLE="BakaSU-SUSFS ${SHORT_SHA} (${DATE})"
+          NOTES="Linux 4.19.325-cip137-rt51 for Samsung MT6768/MT6765 with BakaSU, SuSFS, NoMount and Baseband-guard.
+
+          Targets: gta7lite, gta7litewifi, ot8, ot8_wifi, o8, o22
+          Commit: ${GITHUB_SHA}
+          Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/*.zip --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" release-assets/*.zip --repo "$GITHUB_REPOSITORY" --title "$TITLE" --notes "$NOTES"
+          fi

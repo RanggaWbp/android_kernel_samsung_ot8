@@ -1354,7 +1354,7 @@ static void work_function(struct work_struct *work)
 //Add interface for kernel 5.4
 
 static int usbpd_typec_dr_set(
-#if LINUX_VERSION_CODE <= KERNEL_VERSION(4,19,191)
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5,4,0)
 const struct typec_capability *caps,
 #else
 struct typec_port *port,
@@ -1404,7 +1404,7 @@ struct typec_port *port,
 }
 
 static int usbpd_typec_pr_set(
-#if LINUX_VERSION_CODE <= KERNEL_VERSION(4,19,191)
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5,4,0)
 const struct typec_capability *caps,
 #else
 struct typec_port *port,
@@ -1444,14 +1444,14 @@ struct typec_port *port,
 	return 0;
 }
 
-#if LINUX_VERSION_CODE <= KERNEL_VERSION(4,19,191)
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5,4,0)
 #define TYPEC_PORT_SRC TYPEC_PORT_DFP
 #define TYPEC_PORT_SNK TYPEC_PORT_UFP
 #define typec_set_orientation(x, y)
 #endif
 
 static int usbpd_typec_port_type_set(
-#if LINUX_VERSION_CODE <= KERNEL_VERSION(4,19,191)
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5,4,0)
 const struct typec_capability *caps,
 #else
 struct typec_port *port,
@@ -1508,7 +1508,7 @@ struct typec_port *port,
 	return 0;
 }
 
-#if LINUX_VERSION_CODE > KERNEL_VERSION(4,19,191)
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(5,4,0)
 
 static struct typec_operations tcpc_ops = {
 	.dr_set = usbpd_typec_dr_set,
@@ -1538,7 +1538,7 @@ static void fusb_register_port(void)
 		chip->typec_caps.prefer_role = TYPEC_SOURCE;
 
 	chip->partner_desc.identity = &chip->partner_identity;
-#if LINUX_VERSION_CODE <= KERNEL_VERSION(4,19,191)
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5,4,0)
 	chip->typec_caps.dr_set = usbpd_typec_dr_set;
 	chip->typec_caps.pr_set = usbpd_typec_pr_set;
 	chip->typec_caps.port_type_set = usbpd_typec_port_type_set;
@@ -2215,7 +2215,7 @@ static struct adapter_ops adapter_ops = {
 	.get_cap = pd_get_cap,
 };
 
-void fusb_init_mtk_pd_adapter()
+void fusb_init_mtk_pd_adapter(void)
 {
 	struct fusb30x_chip* chip = fusb30x_GetChip();
 	chip->pd_adapter = adapter_device_register("pd_adapter",

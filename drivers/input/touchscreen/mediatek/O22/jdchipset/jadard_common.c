@@ -1858,7 +1858,7 @@ static int jd_test_node_init(struct platform_device *tpinfo_device)
 /*hs14 code for AL6528A-338 by liudi at 20221018 start*/
 static int jadard_earphone_notifier_callback(struct notifier_block *nb, unsigned long event, void *ptr)
 {
-    static earphone_status = 0;
+    static int earphone_status = 0;
     if (event == HEADSET_PLUGIN_STATE) {
         pjadard_ts_data->earphone_enable = 1;
         JD_I("%s():earphone in\n",__func__);

@@ -291,7 +291,7 @@ cpumask_t tee_set_affinity(void)
 	cpumask_t old_affinity;
 	unsigned long affinity = get_tee_affinity();
 
-	old_affinity = current->cpus_allowed;
+	old_affinity = current->cpus_mask;
 	mc_dev_devel("aff = %lx mask = %lx curr_aff = %*pbl (pid = %u)",
 		     affinity,
 		     l_ctx.default_affinity_mask,
@@ -304,7 +304,7 @@ cpumask_t tee_set_affinity(void)
 
 void tee_restore_affinity(cpumask_t old_affinity)
 {
-	cpumask_t current_affinity = current->cpus_allowed;
+	cpumask_t current_affinity = current->cpus_mask;
 
 	(void)current_affinity;
 	mc_dev_devel("aff = %*pbl mask = %lx curr_aff = %*pbl (pid = %u)",

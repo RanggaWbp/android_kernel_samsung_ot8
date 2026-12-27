@@ -82,6 +82,7 @@ modules.builtin
 # git files that we don't want to ignore even if they are dot-files
 #
 !.gitignore
+!.github/
 !.mailmap
 !.cocciconfig
 !.clang-format
@@ -114,7 +115,6 @@ GTAGS
 # id-utils files
 ID
 
-*.orig
 *~
 \#*#
 
@@ -132,3 +132,14 @@ all.config
 
 # Kdevelop4
 *.kdev4
+
+# External kernel sources fetched by scripts/fetch-external.sh
+/NoMount/
+/Baseband-guard/
+/BakaSU/
+
+# Build outputs / AnyKernel3 workspace
+/out/
+/ak3/
+/build.log
+/BakaSU-SUSFS-*.zip
