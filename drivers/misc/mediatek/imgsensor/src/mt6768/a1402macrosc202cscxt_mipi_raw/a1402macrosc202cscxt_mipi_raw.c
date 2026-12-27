@@ -217,7 +217,7 @@ static void write_cmos_sensor(kal_uint32 addr, kal_uint32 para)
 
 }
 
-static void set_dummy()
+static void set_dummy(void)
 {
    
 	LOG_INF("dummyline = %d, dummypixels = %d \n", imgsensor.dummy_line, imgsensor.dummy_pixel);
@@ -230,7 +230,7 @@ static void set_dummy()
 //  end
 }    /*    set_dummy  */
 
-static kal_uint32 return_sensor_id()
+static kal_uint32 return_sensor_id(void)
 {
 	return ((read_cmos_sensor(0x3107) << 8) | read_cmos_sensor(0x3108)); //0xeb15
 }
@@ -802,7 +802,7 @@ write_cmos_sensor(0x0100,0x01);
 
 }
 
-static void hs_video_setting()
+static void hs_video_setting(void)
 {
 	LOG_INF("E! VGA 120fps\n"); 
 //1600*900
@@ -829,7 +829,7 @@ write_cmos_sensor(0x0100,0x01);
 
 }
 
-static void slim_video_setting()
+static void slim_video_setting(void)
 {
 	LOG_INF("E! HD 30fps\n");
 //1600*900

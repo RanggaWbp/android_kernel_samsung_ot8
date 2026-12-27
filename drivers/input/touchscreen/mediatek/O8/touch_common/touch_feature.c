@@ -367,7 +367,6 @@ EXPORT_SYMBOL(tp_choose_panel);
 
 const char* tp_choose_panel(void)
 {
-    int ret = -1;
     static char panel_name[PANEL_NAME_LEN] = { 0 };
     TP_INFO("Enter get_panel");
 
@@ -394,11 +393,11 @@ const char* tp_choose_panel(void)
 
         } else {
             TP_ERROR("active panel not found!");
-            return ret;
+            return NULL;
         }
     } else {
         TP_ERROR("saved_command_line null!");
-        return ret;
+        return NULL;
     }
 
     return panel_name;

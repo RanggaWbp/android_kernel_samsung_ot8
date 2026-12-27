@@ -15,6 +15,7 @@ struct zcomp_strm {
 	void *buffer;
 	struct crypto_comp *tfm;
 	void *tmpbuf;
+	spinlock_t zcomp_lock;
 };
 
 /* dynamic per-device compression frontend */

@@ -386,7 +386,7 @@ static ssize_t himax_self_test(struct seq_file *s, void *v)
 
 /*hs14 code for SR-AL6528A-01-512 by hehaoran5 at 20220911 start*/
 /*hs14 code for AL6528A-1034 by zhangxiongyi at 20221208 start*/
-static ssize_t himax_self_test_for_tp()
+static ssize_t himax_self_test_for_tp(void)
 /*hs14 code for AL6528A-1034 by zhangxiongyi at 20221208 end*/
 {
 

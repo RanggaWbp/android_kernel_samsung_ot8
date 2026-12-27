@@ -1,0 +1,86 @@
+name: Build Kernel (Single Target)
+
+on:
+  workflow_dispatch:
+    inputs:
+      device:
+        description: Target device / defconfig
+        type: choice
+        required: true
+        default: gta7lite
+        options:
+          - gta7lite
+          - gta7litewifi
+          - ot8
+          - ot8_wifi
+          - o8
+          - o22
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ inputs.device }}
+  cancel-in-progress: true
+
+env:
+  ARCH: arm64
+  CC: clang
+  CLANG_TRIPLE: aarch64-linux-gnu-
+  CROSS_COMPILE: aarch64-linux-gnu-
+  CROSS_COMPILE_ARM32: arm-linux-gnueabi-
+  CLANG_URL: https://github.com/ZyCromerZ/Clang/releases/download/16.0.6-20260807-release/Clang-16.0.6-20260807.tar.gz
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison flex libssl-dev libelf-dev zip cpio rsync lld
+
+      - name: Fetch ZyCromerZ Clang 16.0.6
+        run: |
+          mkdir -p "$HOME/tc"
+          curl -fsSL -o "$HOME/tc/clang.tar.gz" "$CLANG_URL"
+          tar xzf "$HOME/tc/clang.tar.gz" -C "$HOME/tc"
+          test -x "$HOME/tc/bin/clang"
+          # ZyC's ld.lld may link libxml2.so.2, gone from newer Ubuntu; use apt lld instead
+          if ! "$HOME/tc/bin/ld.lld" --version >/dev/null 2>&1; then
+            ln -sf /usr/bin/ld.lld "$HOME/tc/bin/ld.lld"
+          fi
+          echo "CLANG_DIR=$HOME/tc" >> "$GITHUB_ENV"
+
+      - name: Fetch external kernel sources
+        run: bash scripts/fetch-external.sh
+
+      - name: Build ${{ inputs.device }}
+        run: |
+          set -o pipefail
+          export PATH="$CLANG_DIR/bin:$PATH"
+          clang --version
+          bash scripts/build-kernel.sh "${{ inputs.device }}"
+
+      - name: Package AnyKernel3
+        run: bash scripts/package-ak3.sh "${{ inputs.device }}"
+
+      - name: Upload kernel zip
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-${{ inputs.device }}
+          path: BakaSU-SUSFS-CIP-${{ inputs.device }}-*.zip
+          if-no-files-found: error
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log-${{ inputs.device }}
+          path: build.log
+          if-no-files-found: ignore

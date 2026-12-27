@@ -1689,7 +1689,7 @@ ssize_t sx933x_get_onoff(char *buf)
 /*HS14_U code for SR-AL6528E-01-37 by xiayujie at 2023/07/28 end*/
 
 /* hs14 code for AL6528A-104 by duxinqi at 2022/09/23 start */
-int machine_detcet()
+int machine_detcet(void)
 {
     char *command_line = saved_command_line;
     pr_info("[SX933x]: command_line = %s\n", command_line);

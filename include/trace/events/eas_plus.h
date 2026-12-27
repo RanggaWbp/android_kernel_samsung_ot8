@@ -36,7 +36,7 @@ TRACE_EVENT(sched_select_task_rq,
 		__entry->target_cpu = target_cpu;
 		__entry->task_util	= task_util;
 		__entry->boost		= boost;
-		__entry->task_mask	= tsk->cpus_allowed.bits[0];
+		__entry->task_mask	= tsk->cpus_mask.bits[0];
 		__entry->prefer		= prefer;
 #ifdef CONFIG_MTK_SCHED_CPU_PREFER
 		__entry->cpu_prefer = cpu_prefer(tsk);

@@ -328,7 +328,7 @@ int select_task_prefer_cpu(struct task_struct *p, int new_cpu)
 	struct perf_order_domain *tmp_domain[5] = {0, 0, 0, 0, 0};
 	int i, iter_domain, domain_cnt = 0;
 	int iter_cpu;
-	struct cpumask *tsk_cpus_allow = &p->cpus_allowed;
+	struct cpumask *tsk_cpus_allow = &p->cpus_mask;
 #ifdef CONFIG_MTK_TASK_TURBO
 	unsigned long spare_cap, max_spare_cap = 0;
 	int max_spare_cpu = -1;
@@ -506,7 +506,7 @@ static struct sched_entity
 	while (num_tasks && se) {
 		if (entity_is_task(se) &&
 		    cpumask_intersects(target_mask,
-				       &(task_of(se)->cpus_allowed))) {
+				       &(task_of(se)->cpus_mask))) {
 			struct task_struct *p;
 
 			p = task_of(se);
@@ -584,7 +584,7 @@ slowest_domain_idle_prefer_pull(int this_cpu, struct task_struct **p,
 				check_min_cap, &backup_task, &backup_cpu);
 			if (se && entity_is_task(se) &&
 			    cpumask_test_cpu(this_cpu,
-					     &(task_of(se))->cpus_allowed)) {
+					     &(task_of(se))->cpus_mask)) {
 				selected = 1;
 				/* get task and selection inside rq lock  */
 				*p = task_of(se);
@@ -656,7 +656,7 @@ fastest_domain_idle_prefer_pull(int this_cpu, struct task_struct **p,
 				check_min_cap, &backup_task, &backup_cpu);
 			if (se && entity_is_task(se) &&
 			    cpumask_test_cpu(this_cpu,
-					     &(task_of(se))->cpus_allowed)) {
+					     &(task_of(se))->cpus_mask)) {
 				selected = 1;
 				/* get task and selection inside rq lock  */
 				*p = task_of(se);
@@ -703,7 +703,7 @@ fastest_domain_idle_prefer_pull(int this_cpu, struct task_struct **p,
 
 			if (se && entity_is_task(se) &&
 			    cpumask_test_cpu(this_cpu,
-					     &(task_of(se)->cpus_allowed))) {
+					     &(task_of(se)->cpus_mask))) {
 				selected = 1;
 				/* get task and selection inside rq lock  */
 				*p = task_of(se);
@@ -772,7 +772,7 @@ fastest_domain_idle_prefer_pull(int this_cpu, struct task_struct **p,
 			if (se && entity_is_task(se) &&
 			     (uclamp_task(task_of(se)) >= target_capacity) &&
 			     cpumask_test_cpu(this_cpu,
-					      &((task_of(se))->cpus_allowed))) {
+					      &((task_of(se))->cpus_mask))) {
 				selected = 1;
 				/* get task and selection inside rq lock  */
 				*p = task_of(se);
@@ -1051,7 +1051,7 @@ static inline bool iso_is_per_cpu_kthread(struct task_struct *p)
  */
 static inline bool iso_is_cpu_allowed(struct task_struct *p, int cpu)
 {
-	if (!cpumask_test_cpu(cpu, &p->cpus_allowed))
+	if (!cpumask_test_cpu(cpu, &p->cpus_mask))
 		return false;
 
 	if (iso_is_per_cpu_kthread(p))
