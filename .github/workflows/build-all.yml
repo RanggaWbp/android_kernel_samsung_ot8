@@ -116,8 +116,8 @@ jobs:
           Targets: gta7lite, gta7litewifi, ot8, ot8_wifi, o8, o22
           Commit: ${GITHUB_SHA}
           Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" release-assets/*.zip --clobber
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/*.zip --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$TAG" release-assets/*.zip --title "$TITLE" --notes "$NOTES"
+            gh release create "$TAG" release-assets/*.zip --repo "$GITHUB_REPOSITORY" --title "$TITLE" --notes "$NOTES"
           fi
