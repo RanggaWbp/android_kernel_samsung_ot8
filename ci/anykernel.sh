@@ -4,7 +4,7 @@
 ### AnyKernel setup
 # global properties
 properties() { '
-kernel.string=CIP 4.19.325-cip137-rt51 BakaSU/SUSFS by RanggaWbp
+kernel.string=CIP 4.19.325-cip137-rt51 by RanggaWbp
 do.devicecheck=1
 do.modules=0
 do.systemless=1

@@ -15,12 +15,6 @@ obj-y :=	open.o read_write.o file_table.o super.o \
 		stack.o fs_struct.o statfs.o fs_pin.o nsfs.o \
 		fs_types.o
 
-# susfs: kernel_read() changed signature in v4.14; some 4.9 backport the new one.
-# Detect by signature, not by version.
-ifeq ($(shell grep -q "ssize_t kernel_read" $(srctree)/fs/read_write.c $(srctree)/fs/exec.c 2>/dev/null; echo $$?),0)
-CFLAGS_susfs.o += -DSUSFS_KERNEL_READ_NEW
-endif
-
 ifeq ($(CONFIG_BLOCK),y)
 obj-y +=	buffer.o block_dev.o direct-io.o mpage.o
 else
@@ -142,5 +136,3 @@ obj-$(CONFIG_CEPH_FS)		+= ceph/
 obj-$(CONFIG_PSTORE)		+= pstore/
 obj-$(CONFIG_EFIVAR_FS)		+= efivarfs/
 obj-$(CONFIG_EROFS_FS)		+= erofs/
-obj-$(CONFIG_NOMOUNT) += nomount/
-obj-$(CONFIG_KSU_SUSFS) += susfs.o

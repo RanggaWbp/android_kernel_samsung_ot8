@@ -54,9 +54,6 @@ jobs:
           fi
           echo "CLANG_DIR=$HOME/tc" >> "$GITHUB_ENV"
 
-      - name: Fetch external kernel sources
-        run: bash scripts/fetch-external.sh
-
       - name: Build ${{ matrix.device }}
         run: |
           set -o pipefail
@@ -72,7 +69,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: kernel-${{ matrix.device }}
-          path: BakaSU-SUSFS-${{ matrix.device }}-*.zip
+          path: CIP-${{ matrix.device }}-*.zip
           if-no-files-found: error
 
       - name: Upload build log
@@ -100,7 +97,7 @@ jobs:
       - name: Check release assets
         run: |
           ls -lh release-assets
-          count=$(find release-assets -maxdepth 1 -name 'BakaSU-SUSFS-*.zip' | wc -l)
+          count=$(find release-assets -maxdepth 1 -name 'CIP-*.zip' | wc -l)
           test "$count" -eq 6 || { echo "Expected 6 kernel zips, got $count"; exit 1; }
 
       - name: Publish release
@@ -109,9 +106,9 @@ jobs:
         run: |
           SHORT_SHA="${GITHUB_SHA::7}"
           DATE="$(date -u +%Y%m%d)"
-          TAG="BakaSU-SUSFS-${SHORT_SHA}-${DATE}"
-          TITLE="BakaSU-SUSFS ${SHORT_SHA} (${DATE})"
-          NOTES="Linux 4.19.325-cip137-rt51 for Samsung MT6768/MT6765 with BakaSU, SuSFS, NoMount and Baseband-guard.
+          TAG="CIP-${SHORT_SHA}-${DATE}"
+          TITLE="CIP ${SHORT_SHA} (${DATE})"
+          NOTES="Linux 4.19.325-cip137-rt51 for Samsung MT6768/MT6765.
 
           Targets: gta7lite, gta7litewifi, ot8, ot8_wifi, o8, o22
           Commit: ${GITHUB_SHA}

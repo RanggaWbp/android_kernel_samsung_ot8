@@ -43,5 +43,3 @@ echo "==> Building Image.gz for $DEVICE"
 make "${MAKE_OPTS[@]}" Image.gz 2>&1 | tee build.log
 
 test -f out/arch/arm64/boot/Image.gz
-echo "==> Integration config check"
-grep -E '^CONFIG_(KSU|KSU_SUSFS|NOMOUNT|BBG)=' out/.config | sort
