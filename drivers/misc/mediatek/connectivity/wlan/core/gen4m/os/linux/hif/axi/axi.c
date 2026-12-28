@@ -444,11 +444,20 @@ static int axiDmaSetup(struct platform_device *pdev,
 	ret = _init_resv_mem(pdev);
 	if (ret)
 		goto exit;
-	ret = of_reserved_mem_device_init(&pdev->dev);
-	if (ret) {
-		DBGLOG(INIT, ERROR, "of_reserved_mem_device_init failed(%d).\n",
+	/*
+	 * The platform bus already assigns the reserved memory when the
+	 * device is added (drivers/of/platform.c), so dev.dma_mem may
+	 * already be set and a second init would fail with -EBUSY. Only
+	 * init the reserved memory when the device has no pool yet.
+	 */
+	if (!pdev->dev.dma_mem) {
+		ret = of_reserved_mem_device_init(&pdev->dev);
+		if (ret) {
+			DBGLOG(INIT, ERROR,
+				"of_reserved_mem_device_init failed(%d).\n",
 				ret);
-		goto exit;
+			goto exit;
+		}
 	}
 #else
 	ret = of_dma_configure(&pdev->dev, pdev->dev.of_node, true);

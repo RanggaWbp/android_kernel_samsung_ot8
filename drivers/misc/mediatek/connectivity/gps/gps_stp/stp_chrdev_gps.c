@@ -1237,6 +1237,8 @@ struct class *stpgps2_class;
 #endif
 #endif
 
+static bool gps_init_done;
+
 static int GPS_init(void)
 {
 	dev_t dev = MKDEV(GPS_major, 0);
@@ -1260,6 +1262,12 @@ static int GPS_init(void)
 #endif
 #endif
 	int alloc_ret = 0;
+
+	if (gps_init_done) {
+		pr_info("%s driver already initialized.\n", GPS_DRIVER_NAME);
+		return 0;
+	}
+
 	md_status_addr = 0;
 
 	/*ExtB P220930-01579 add for  CAIC jinzhao 20221014*/
@@ -1404,6 +1412,8 @@ static int GPS_init(void)
 
 #endif
 
+	gps_init_done = true;
+
 	return 0;
 
 error:
@@ -1512,6 +1522,7 @@ static void GPS_exit(void)
 	wakeup_source_unregister(gps2_wake_lock_ptr);
 #endif
 #endif
+	gps_init_done = false;
 }
 
 int mtk_wcn_stpgps_drv_init(void)
