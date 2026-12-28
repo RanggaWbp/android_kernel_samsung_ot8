@@ -185,7 +185,10 @@ extern int timer_delete_sync(struct timer_list *timer);
  *
  * Do not use in new code. Use timer_delete_sync() instead.
  */
-extern int del_timer_sync(struct timer_list *timer);
+static inline int del_timer_sync(struct timer_list *timer)
+{
+	return timer_delete_sync(timer);
+}
 
 #define del_singleshot_timer_sync(t) del_timer_sync(t)
 
