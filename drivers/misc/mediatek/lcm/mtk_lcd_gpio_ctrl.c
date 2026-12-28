@@ -75,13 +75,16 @@ static void lcm_request_gpio_control(struct device *dev)
 	pr_notice("[Kernel/LCM] %s enter\n", __func__);
 
 	GPIO_LCD_RST = of_get_named_gpio(dev->of_node, "gpio_lcd_rst", 0);
-	gpio_request(GPIO_LCD_RST, "GPIO_LCD_RST");
+	if (gpio_is_valid(GPIO_LCD_RST))
+		gpio_request(GPIO_LCD_RST, "GPIO_LCD_RST");
 	GPIO_LCD_PWR_ENP = of_get_named_gpio(dev->of_node,
 		"gpio_lcd_pwr_enp", 0);
-	gpio_request(GPIO_LCD_PWR_ENP, "GPIO_LCD_PWR_ENP");
+	if (gpio_is_valid(GPIO_LCD_PWR_ENP))
+		gpio_request(GPIO_LCD_PWR_ENP, "GPIO_LCD_PWR_ENP");
 	GPIO_LCD_PWR_ENN = of_get_named_gpio(dev->of_node,
 		"gpio_lcd_pwr_enn", 0);
-	gpio_request(GPIO_LCD_PWR_ENN, "GPIO_LCD_PWR_ENN");
+	if (gpio_is_valid(GPIO_LCD_PWR_ENN))
+		gpio_request(GPIO_LCD_PWR_ENN, "GPIO_LCD_PWR_ENN");
 
 	lcd_pinctrl1 = devm_pinctrl_get(dev);
 	if (IS_ERR(lcd_pinctrl1)) {

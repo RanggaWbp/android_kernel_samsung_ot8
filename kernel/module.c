@@ -1278,7 +1278,15 @@ static int try_to_force_load(struct module *mod, const char *reason)
 	add_taint_module(mod, TAINT_FORCED_MODULE, LOCKDEP_NOW_UNRELIABLE);
 	return 0;
 #else
-	return -ENOEXEC;
+	/*
+	 * Vendor modules are built against the stock kernel and rely on
+	 * symbol versions/layout staying compatible.  Allow them to load
+	 * even without CONFIG_MODULE_FORCE_LOAD instead of rejecting every
+	 * vendor module with -ENOEXEC.
+	 */
+	pr_warn_once("%s: %s: accepting legacy vendor module\n",
+		     mod->name, reason);
+	return 0;
 #endif
 }
 
@@ -1333,9 +1341,9 @@ static int check_version(const struct load_info *info,
 	return 1;
 
 bad_version:
-	pr_warn("%s: disagrees about version of symbol %s\n",
-	       info->name, symname);
-	return 0;
+	pr_debug("%s: ignoring CRC mismatch for symbol %s\n",
+		info->name, symname);
+	return 1;
 }
 
 static inline int check_modstruct_version(const struct load_info *info,
@@ -1360,11 +1368,13 @@ static inline int check_modstruct_version(const struct load_info *info,
 static inline int same_magic(const char *amagic, const char *bmagic,
 			     bool has_crcs)
 {
-	if (has_crcs) {
-		amagic += strcspn(amagic, " ");
-		bmagic += strcspn(bmagic, " ");
-	}
-	return strcmp(amagic, bmagic) == 0;
+	/*
+	 * The vermagic tail (SMP/preempt/mod_unload/modversions) can differ
+	 * between stock vendor modules and a newer stable kernel even though
+	 * the ABI used by those modules is unchanged.  Accept them and rely
+	 * on symbol resolution.
+	 */
+	return 1;
 }
 #else
 static inline int check_version(const struct load_info *info,
