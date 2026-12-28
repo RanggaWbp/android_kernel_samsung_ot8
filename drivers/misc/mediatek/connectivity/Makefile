@@ -50,7 +50,6 @@ subdir-ccflags-y += -Wno-error=implicit-int
 subdir-ccflags-y += -Wno-error=strict-prototypes
 subdir-ccflags-y += -Wno-error=date-time
 subdir-ccflags-y += -Wno-error=incompatible-pointer-types
-subdir-ccflags-y += -Wno-error=designated-init
 
 # Do Nothing, move to standalone repo
 MODULE_NAME := connadp
