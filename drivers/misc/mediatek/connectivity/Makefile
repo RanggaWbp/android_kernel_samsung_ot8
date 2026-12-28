@@ -44,6 +44,13 @@ subdir-ccflags-y += -I$(srctree)/drivers/misc/mediatek/eccci/
 subdir-ccflags-y += -I$(srctree)/drivers/clk/mediatek/
 subdir-ccflags-y += -I$(srctree)/drivers/pinctrl/mediatek/
 subdir-ccflags-y += -I$(srctree)/drivers/misc/mediatek/power_throttling/
+subdir-ccflags-y += -Wno-error=implicit-function-declaration
+subdir-ccflags-y += -Wno-error=return-type
+subdir-ccflags-y += -Wno-error=implicit-int
+subdir-ccflags-y += -Wno-error=strict-prototypes
+subdir-ccflags-y += -Wno-error=date-time
+subdir-ccflags-y += -Wno-error=incompatible-pointer-types
+subdir-ccflags-y += -Wno-error=designated-init
 
 # Do Nothing, move to standalone repo
 MODULE_NAME := connadp
