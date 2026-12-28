@@ -3414,6 +3414,35 @@ static bool blacklisted(const char *module_name)
 }
 core_param(module_blacklist, module_blacklist, charp, 0400);
 
+/*
+ * The MediaTek connectivity stack is built into this kernel.  Stock vendor
+ * modules are built against an older kernel ABI and must not be loaded on top
+ * of the built-in drivers.
+ */
+static bool blocked_vendor_conn_module(const char *name)
+{
+	static const char * const prefixes[] = {
+		"wmt_drv",
+		"wmt_chrdev_wifi",
+		"wmt_wifi_chrdev",
+		"wmt_cdev",
+		"bt_drv",
+		"connfem",
+		"wlan_drv",
+		"wlan_6765",
+		"wlan_6768",
+	};
+	size_t i;
+
+	for (i = 0; i < ARRAY_SIZE(prefixes); i++) {
+		size_t len = strlen(prefixes[i]);
+
+		if (!strncmp(name, prefixes[i], len))
+			return true;
+	}
+	return false;
+}
+
 static struct module *layout_and_allocate(struct load_info *info, int flags)
 {
 	struct module *mod;
@@ -3788,6 +3817,13 @@ static int load_module(struct load_info *info, const char __user *uargs,
 		goto free_copy;
 
 	if (blacklisted(info->name)) {
+		err = -EPERM;
+		goto free_copy;
+	}
+
+	if (blocked_vendor_conn_module(info->name)) {
+		pr_info("module: blocking legacy connectivity module %s; using built-in driver\n",
+			info->name);
 		err = -EPERM;
 		goto free_copy;
 	}
